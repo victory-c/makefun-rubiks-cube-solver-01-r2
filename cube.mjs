@@ -71,22 +71,7 @@ export function rotateCube(c) {
   for(let i=0;i<54;i++)after[rotation[i]]=faces[rotationFaces[faces.indexOf(before[i])]];
   return parse(after.join(''));
 }
-export const orientations=[];
-for(const ex of normal)for(const ey of normal)if(dot(ex,ey)===0) {
-  const ez=cross(ex,ey),transform=v=>v.map((_,k)=>ex[k]*v[0]+ey[k]*v[1]+ez[k]*v[2]);
-  const faceMap=normal.map(n=>normal.findIndex(m=>dot(m,transform(n))===1));
-  const stickerMap=stickers.map(s=>lookup.get(key(transform(s.p),transform(s.n))));
-  orientations.push({faceMap,stickerMap});
-}
-orientations.sort((a,b)=> {
-  const priority=o=>o.faceMap.every((f,i)=>f===i)?-1:o.faceMap.join('');
-  return String(priority(a)).localeCompare(String(priority(b)));
-});
-export function reorient(c,o) {
-  const before=facelets(c),after=new Array(54);
-  for(let i=0;i<54;i++)after[o.stickerMap[i]]=faces[o.faceMap[faces.indexOf(before[i])]];
-  return parse(after.join(''));
-}
+
 export function inverse(c) {
   const out=identity();
   for(let i=0;i<8;i++){out.cp[c.cp[i]]=i;out.co[c.cp[i]]=(3-c.co[i])%3;}
