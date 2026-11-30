@@ -65,7 +65,19 @@ export function buildTables() {
     sl[s*18+m]=maskIndex[mask];
   }
   const cp=permTable(8,'cp'),ep=permTable(8,'ep'),sp=permTable(4,'ep',8);
-  return {tw,fl,sl,cp,ep,sp,
+  const cmasks=[15];
+  for(let m=0;m<256;m++)if(m!==15&&m.toString(2).replaceAll('0','').length===4)cmasks.push(m);
+  const ci=new Int16Array(256);cmasks.forEach((m,i)=>ci[m]=i);
+  const comb=new Uint16Array(70*10),ecomb=new Uint8Array(40320);
+  for(let i=0;i<70;i++)for(let k=0;k<10;k++) {
+    let m=0;for(let j=0;j<8;j++)if(cmasks[i]&(1<<turns[phase2[k]].ep[j]))m|=1<<j;
+    comb[i*10+k]=ci[m];
+  }
+  for(let i=0;i<40320;i++) {
+    const p=unrank(i,8);let m=0;for(let j=0;j<8;j++)if(p[j]<4)m|=1<<j;ecomb[i]=ci[m];
+  }
+  return {tw,fl,sl,cp,ep,sp,ecomb,
+    ce:distances(cp,40320,comb,70,10),
     ts:distances(tw,2187,sl,495,18),fs:distances(fl,2048,sl,495,18),
     tf:distances(tw,2187,fl,2048,18),
     cs:distances(cp,40320,sp,24,10),es:distances(ep,40320,sp,24,10)};

@@ -62,6 +62,21 @@ for(let f=0;f<6;f++) {
   const q=parse(out.join('')); let m=identity();
   for(let power=0;power<3;power++) {m=multiply(m,q); turns.push(m);}
 }
+// A cyclic relabelling of the three spatial axes, preserving handedness.
+export const rotationFaces=[2,0,1,5,3,4];
+const cycle=v=>[v[2],v[0],v[1]];
+const rotation=stickers.map(s=>lookup.get(key(cycle(s.p),cycle(s.n))));
+export function rotateCube(c) {
+  const before=facelets(c),after=new Array(54);
+  for(let i=0;i<54;i++)after[rotation[i]]=faces[rotationFaces[faces.indexOf(before[i])]];
+  return parse(after.join(''));
+}
+export function inverse(c) {
+  const out=identity();
+  for(let i=0;i<8;i++){out.cp[c.cp[i]]=i;out.co[c.cp[i]]=(3-c.co[i])%3;}
+  for(let i=0;i<12;i++){out.ep[c.ep[i]]=i;out.eo[c.ep[i]]=c.eo[i];}
+  return out;
+}
 export const moveName = m=>faces[(m/3)|0]+['','2',"'"][m%3];
 export function apply(c,moves) {for(const m of moves)c=multiply(c,turns[m]);return c;}
 export function isSolved(c) {return c.cp.every((v,i)=>v===i)&&c.ep.every((v,i)=>v===i)&&c.co.every(v=>!v)&&c.eo.every(v=>!v);}
