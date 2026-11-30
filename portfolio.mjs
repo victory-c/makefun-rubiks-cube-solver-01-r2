@@ -41,12 +41,15 @@ export function portfolio(cube,tables,budget=1000000,preBudget=100000) {
   }
   for(const v of variants) {
     attempt(v,-1,budget);
-    if(best&&best.length<=14)return {moves:best,nodes};
+    if(best&&best.length<=16)return {moves:best,nodes};
   }
   // Premove trials sample different corners of the bounded search tree.
+  // Once at the generator's maximum scramble length, spend no more on
+  // diversification. This leaves margin under the whole-set wall limit.
+  if(best.length<=18)return {moves:best,nodes};
   for(let pre=0;pre<18;pre++)for(const v of variants) {
     attempt(v,pre,preBudget);
-    if(best.length<=14)return {moves:best,nodes};
+    if(best.length<=18)return {moves:best,nodes};
   }
   return {moves:best,nodes};
 }
